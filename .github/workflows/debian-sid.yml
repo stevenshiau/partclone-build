@@ -38,13 +38,16 @@ jobs:
           echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
           
           # 2. Fetch Latest Sid Versions for partclone core dependencies
-          # [!] Replace these packages with partclone's actual Build-Depends (e.g., uuid-dev, libblkid-dev, etc.)
           BASE_URL="https://api.ftp-master.debian.org/madison"
-          DEP1_VER=$(curl -s "${BASE_URL}?package=uuid-dev&s=sid&text=on" | awk '{print $3}' | head -n 1)
-          DEP2_VER=$(curl -s "${BASE_URL}?package=libblkid-dev&s=sid&text=on" | awk '{print $3}' | head -n 1)
+          CORE_PKGS="ntfs-3g-dev libext2fs-dev libblkid-dev xfslibs-dev libncurses-dev libssl-dev liblz4-dev libzstd-dev libxxhash-dev liburcu-dev libisal-dev zlib1g-dev"
+          DEP_HASH=""
+          for pkg in $CORE_PKGS; do
+            ver=$(curl -s "${BASE_URL}?package=${pkg}&s=sid&text=on" | awk '{print $3}' | head -n 1)
+            DEP_HASH="${DEP_HASH}-${pkg}:${ver}"
+          done
           
           # 3. Create Combined Fingerprint
-          FINGERPRINT="sid-tag${LATEST_TAG}-dep1${DEP1_VER}-dep2${DEP2_VER}"
+          FINGERPRINT="sid-tag${LATEST_TAG}${DEP_HASH}"
           echo "Combined Fingerprint: $FINGERPRINT"
           echo "fingerprint=$FINGERPRINT" >> $GITHUB_OUTPUT
 
